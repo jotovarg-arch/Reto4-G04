@@ -1,12 +1,16 @@
 import sys
+from App import logic
+from DataStructures.List import array_list as lt
+from DataStructures.Map import map_linear_probing as mp
 
+limite_default = 1000
+sys.setrecursionlimit(limite_default * 10)
 
 def new_logic():
     """
         Se crea una instancia del controlador
     """
-    #TODO: Llamar la función de la lógica donde se crean las estructuras de datos
-    pass
+    return logic.new_logic()
 
 def print_menu():
     print("Bienvenido")
@@ -21,10 +25,52 @@ def print_menu():
 
 def load_data(control):
     """
-    Carga los datos
+    Carga los datos e imprime el reporte de carga
     """
-    #TODO: Realizar la carga de datos
-    pass
+    sufijo = input("Ingrese el porcentaje del dataset a cargar (05, 25, 50, 75, 100): ").strip()
+    print("\nCargando información de los archivos ....\n")
+    reporte = logic.load_data(control, sufijo)
+
+    print("=== REPORTE DE CARGA DE DATOS ===")
+    print(f"Tiempo de carga: {mp.get(reporte, 'tiempo_carga'):.2f} ms")
+    print(f"Total de nodos cargados: {mp.get(reporte, 'total_nodos')}")
+    print(f"Total de arcos (Grafo Dirigido): {mp.get(reporte, 'total_arcos_dirigido')}")
+    print(f"Total de arcos (Grafo No Dirigido): {mp.get(reporte, 'total_arcos_no_dirigido')}")
+    print(f"ID del arco con mayor tiempo estimado: {mp.get(reporte, 'id_mayor_tiempo')}")
+    print(f"ID del arco con mayor distancia: {mp.get(reporte, 'id_mayor_distancia')}")
+    print(f"Número de nodos con traffic_signal=True: {mp.get(reporte, 'total_semaforos')}")
+    print(f"Número de arcos de un solo sentido (oneway=True): {mp.get(reporte, 'total_un_sentido')}")
+
+    nodos_muestra = mp.get(reporte, "nodos_muestra")
+    print("\n--- Primeros 5 y últimos 5 nodos (ordenados por node_id) ---")
+    for i in range(lt.size(nodos_muestra)):
+        nodo = lt.get_element(nodos_muestra, i)
+        if i == 5 and lt.size(nodos_muestra) == 10:
+            print("...")
+        print(
+            f"ID: {lt.get_element(nodo, 0)} | "
+            f"Latitud: {lt.get_element(nodo, 1)} | "
+            f"Longitud: {lt.get_element(nodo, 2)} | "
+            f"Semáforo: {lt.get_element(nodo, 3)}"
+        )
+
+    arcos_muestra = mp.get(reporte, "arcos_muestra")
+    print("\n--- Primeros 5 y últimos 5 arcos (ordenados por edge_id) ---")
+    for i in range(lt.size(arcos_muestra)):
+        arco = lt.get_element(arcos_muestra, i)
+        if i == 5 and lt.size(arcos_muestra) == 10:
+            print("...")
+        print(
+            f"ID: {lt.get_element(arco, 0)} | "
+            f"Origen: {lt.get_element(arco, 1)} | "
+            f"Destino: {lt.get_element(arco, 2)} | "
+            f"Distancia: {lt.get_element(arco, 3)} m | "
+            f"Velocidad: {lt.get_element(arco, 4)} km/h | "
+            f"Tiempo estimado: {lt.get_element(arco, 5)} s | "
+            f"Clasificación: {lt.get_element(arco, 6)}"
+        )
+
+    return reporte
 
 
 def print_data(control, id):
